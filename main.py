@@ -81,7 +81,7 @@ async def update_book(id:int, updatedBook:BookModel):
     raise NotFoundException("Book not found")
 
 @app.delete("/book/{id}")
-async def delete_book():
+async def delete_book(id:int):
     for index,book in enumerate(BOOKS):
         if book.get("id") == id:
             deletedBook= BOOKS.pop(index)
