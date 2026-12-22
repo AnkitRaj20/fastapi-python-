@@ -4,7 +4,7 @@ from fastapi import status
 def ApiResponse(
     message:str = "Success",
     data:Any = None,
-    statusCode:int = status.HTTP_201_CREATED,
+    statusCode:int = status.HTTP_200_OK,
 ):
     return {
         "success": True,

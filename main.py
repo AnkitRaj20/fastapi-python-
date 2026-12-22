@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from fastapi import FastAPI, Header
+from fastapi import FastAPI, Header, status
 from typing import Optional
 
 # import
@@ -54,7 +54,7 @@ class BookModel(BaseModel):
 @app.post("/book")
 async def create_book(book:BookModel)-> dict:
     BOOKS.append(book)
-    return ApiResponse("Book created",book)
+    return ApiResponse("Book created",book,status.HTTP_201_CREATED)
 
 @app.get("/all-book")
 async def get_all_book()->dict:
