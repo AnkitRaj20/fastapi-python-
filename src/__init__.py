@@ -1,13 +1,20 @@
-from pydantic import BaseModel
-from fastapi import FastAPI, Header, status
+
 from typing import Optional
+from fastapi import FastAPI, Header
 
-# import
-from constant.book import BOOKS
-from utils.response import ApiResponse
-from utils.exception import NotFoundException
+from src.books.routes import bookRouter
 
-app = FastAPI()
+version="v1"
+
+app = FastAPI(
+    title="Bookly",
+    description="A simple API for managing books",
+    version=version
+)
+
+app.include_router(bookRouter,prefix=f"/api/{version}/books", tags=["Books"])
+
+
 
 # Coroutine function-> async def is a coroutine function.
 
@@ -44,47 +51,3 @@ async def get_header(accept:str=Header(None), content_type:str=Header(None),x_us
     request_header["sec_fetch_site"]=sec_fetch_site
     return request_header
 
-class BookModel(BaseModel):
-    name: str
-    author:str
-    genre:str
-    publish_year:int
-    price:Optional[float]=200
-
-@app.post("/book")
-async def create_book(book:BookModel)-> dict:
-    BOOKS.append(book)
-    return ApiResponse("Book created",book,status.HTTP_201_CREATED)
-
-@app.get("/all-book")
-async def get_all_book()->dict:
-    return ApiResponse("Book found",BOOKS)
-
-@app.get("/book/{id}")
-async def get_book_by_id(id:int) -> BookModel:
-    for book in BOOKS:
-        if book.get("id") == id:
-            return ApiResponse(
-                "Book found",
-                book
-            )
-
-    raise NotFoundException("Book not found")
-
-@app.put("/book/{id}")
-async def update_book(id:int, updatedBook:BookModel):
-    for index, book in enumerate(BOOKS):
-        if book.get("id") == id:
-            BOOKS[index] = updatedBook
-            return ApiResponse("Book updated",updatedBook)
-
-    raise NotFoundException("Book not found")
-
-@app.delete("/book/{id}")
-async def delete_book(id:int):
-    for index,book in enumerate(BOOKS):
-        if book.get("id") == id:
-            deletedBook= BOOKS.pop(index)
-            return ApiResponse("Book deleted",deletedBook)
-    
-    raise NotFoundException("Book not found")
