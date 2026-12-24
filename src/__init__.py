@@ -1,15 +1,25 @@
 
 from typing import Optional
 from fastapi import FastAPI, Header
+from contextlib import asynccontextmanager
 
 from src.books.routes import bookRouter
+from src.db.main import init_db
+
+@asynccontextmanager
+async def lifeSpan(app:FastAPI):
+    print("Application started")
+    await init_db()
+    yield
+    print("Application shutdown")
 
 version="v1"
 
 app = FastAPI(
     title="Bookly",
     description="A simple API for managing books",
-    version=version
+    version=version,
+    lifespan=lifeSpan
 )
 
 app.include_router(bookRouter,prefix=f"/api/{version}/books", tags=["Books"])
